@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="startosphere-black-Photoroom.png" type="image/png">
+    <title>QR Code PromptPay by Poobpub</title>
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: 
+                linear-gradient(135deg, rgba(244, 244, 249, 0.95) 0%, rgba(230, 247, 255, 0.95) 100%),
+                url('https://images.unsplash.com/photo-1550684376-efcbd6e3f031?q=80&w=2070&auto=format&fit=crop') center/cover no-repeat;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+        }
+        
+        .logo-container {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+        }
+        
+        .logo {
+            height: 50px;
+            max-width: 200px;
+            object-fit: contain;
+        }
+        
+        .container {
+            max-width: 500px;
+            width: 100%;
+            margin: 60px auto 20px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        h2 {
+            color: #008cba;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 1.8em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .section-title {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .quick-amounts {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        @media (min-width: 480px) {
+            .quick-amounts {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        .amount-btn {
+            background-color: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            color: #333;
+            touch-action: manipulation;
+        }
+        
+        .amount-btn:hover, .amount-btn:active {
+            background-color: #e9f7fe;
+            border-color: #008cba;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0, 140, 186, 0.2);
+        }
+        
+        .amount-btn.active {
+            background-color: #008cba;
+            color: white;
+            border-color: #008cba;
+            transform: scale(0.98);
+        }
+        
+        .mobile-friendly-btn {
+            padding: 18px;
+            font-size: 18px;
+            border-radius: 15px;
+            margin-top: 15px;
+            touch-action: manipulation;
+            min-height: 60px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 16px;
+        }
+        
+        .input-with-icon {
+            position: relative;
+        }
+        
+        input[type="number"], input[type="tel"] {
+            width: 100%;
+            padding: 18px 18px 18px 50px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 18px;
+            transition: all 0.3s;
+            background-color: #f9f9f9;
+            height: 60px;
+            touch-action: manipulation;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+            background-color: white;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-size: 20px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            touch-action: manipulation;
+            box-shadow: 0 6px 15px rgba(76, 175, 80, 0.3);
+        }
+        
+        button:hover, button:active {
+            background: linear-gradient(135deg, #45a049 0%, #1B5E20 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        #qrcode-container {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            text-align: center;
+            display: none;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        #qr-image {
+            width: 240px;
+            height: 240px;
+            border: 10px solid white;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            margin: 0 auto 20px;
+            background: white;
+        }
+        
+        #amount-display {
+            font-size: 1.6em;
+            color: #2E7D32;
+            font-weight: 700;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 10px;
+            display: inline-block;
+            min-width: 200px;
+        }
+        
+        #phone-display {
+            font-size: 1.3em;
+            color: #008cba;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: white;
+            border-radius: 10px;
+            display: inline-block;
+        }
+        
+        .qr-instruction {
+            font-size: 1.1em;
+            color: #555;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+        
+        .warning {
+            color: #d32f2f;
+            font-size: 1em;
+            margin-top: 15px;
+            text-align: center;
+            background-color: rgba(255, 235, 238, 0.9);
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: 1px solid #ffcdd2;
+        }
+        
+        .info-box {
+            color: #1976d2;
+            font-size: 1em;
+            margin-top: 15px;
+            text-align: center;
+            background-color: rgba(227, 242, 253, 0.9);
+            padding: 15px;
+            border-radius: 10px;
+            line-height: 1.5;
+            border: 1px solid #bbdefb;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 0.9em;
+            padding-top: 15px;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .popular-amounts {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .popular-btn {
+            flex: 1;
+            min-width: 80px;
+            padding: 12px 5px;
+            background-color: #e8f5e9;
+            border: 2px solid #c8e6c9;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+            color: #2E7D32;
+        }
+        
+        .popular-btn:hover, .popular-btn:active {
+            background-color: #c8e6c9;
+            transform: translateY(-2px);
+        }
+        
+        @media (max-width: 400px) {
+            .container {
+                padding: 20px 15px;
+                margin-top: 70px;
+            }
+            
+            .logo-container {
+                top: 15px;
+                left: 15px;
+            }
+            
+            .logo {
+                height: 40px;
+            }
+            
+            h2 {
+                font-size: 1.5em;
+            }
+            
+            input[type="number"], input[type="tel"] {
+                font-size: 16px;
+                padding: 16px 16px 16px 45px;
+                height: 55px;
+            }
+            
+            .input-icon {
+                font-size: 18px;
+                left: 15px;
+            }
+            
+            .amount-btn {
+                padding: 14px 5px;
+                font-size: 15px;
+            }
+            
+            button {
+                padding: 18px;
+                font-size: 18px;
+            }
+            
+            #qr-image {
+                width: 200px;
+                height: 200px;
+            }
+            
+            #amount-display, #phone-display {
+                font-size: 1.2em;
+                min-width: 180px;
+            }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+    </style>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div class="logo-container">
+    <img src="startosphere-black-Photoroom.png" 
+         alt="Startosphere Logo" class="logo" onerror="this.style.display='none'">
+</div>
+
+<div class="container">
+    <h2>
+        <i class="fas fa-qrcode"></i>
+        สร้าง QR Code PromptPay
+    </h2>
+    
+    <div class="section">
+        <div class="section-title">
+            <i class="fas fa-mobile-alt"></i>
+            <span>เบอร์โทรศัพท์ PromptPay</span>
+        </div>
+        <div class="input-group">
+            <label for="phone">กรอกเบอร์โทรศัพท์ 10 หลัก:</label>
+            <div class="input-with-icon">
+                <i class="fas fa-phone input-icon"></i>
+                <input type="tel" id="phone" placeholder="0987654321" maxlength="10" required 
+                       inputmode="numeric" pattern="[0-9]*">
+            </div>
+        </div>
+        
+        <div class="info-box">
+            <i class="fas fa-lightbulb"></i>
+            คลิกปุ่มจำนวนเงินด้านล่างหรือกรอกจำนวนเงินเอง
+        </div>
+        
+        <div class="quick-amounts">
+            <button class="amount-btn" data-amount="20">20 บาท</button>
+            <button class="amount-btn" data-amount="50">50 บาท</button>
+            <button class="amount-btn" data-amount="100">100 บาท</button>
+            <button class="amount-btn" data-amount="150">150 บาท</button>
+            <button class="amount-btn" data-amount="200">200 บาท</button>
+            <button class="amount-btn" data-amount="500">500 บาท</button>
+        </div>
+        
+        <div class="popular-amounts">
+            <button class="popular-btn" data-amount="39">39 บาท</button>
+            <button class="popular-btn" data-amount="69">69 บาท</button>
+            <button class="popular-btn" data-amount="79">79 บาท</button>
+            <button class="popular-btn" data-amount="99">99 บาท</button>
+            <button class="popular-btn" data-amount="199">199 บาท</button>
+        </div>
+        
+        <div class="input-group">
+            <label for="amount">หรือกรอกจำนวนเงินเอง:</label>
+            <div class="input-with-icon">
+                <i class="fas fa-coins input-icon"></i>
+                <input type="number" id="amount" placeholder="150.75" min="1" step="0.01" 
+                       inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*">
+            </div>
+        </div>
+    </div>
+    
+    <button onclick="generateQR()" class="mobile-friendly-btn">
+        <i class="fas fa-bolt"></i>
+        สร้าง QR Code
+    </button>
+    
+    <div id="qrcode-container">
+        <img id="qr-image" src="" alt="QR Code">
+        <div id="amount-display"></div>
+        <div id="phone-display"></div>
+        
+        <div class="qr-instruction">
+            <i class="fas fa-camera"></i>
+            สแกน QR Code ด้านบนด้วยแอปธนาคารเพื่อชำระเงิน
+        </div>
+        
+        <div class="info-box" style="margin-top: 15px;">
+            <i class="fas fa-share-alt"></i>
+            แชร์ QR Code นี้ให้ผู้ชำระเงินเพื่อรับเงินทันที
+        </div>
+    </div>
+    
+    <div class="warning">
+        <i class="fas fa-exclamation-triangle"></i>
+        ตรวจสอบข้อมูลให้ถูกต้องก่อนสร้าง QR Code
+    </div>
+    
+    <div class="footer">
+        พัฒนาโดย Poobpub | ติดต่องานได้ที่ IG:
+        <a href="https://www.instagram.com/startosphere.shop/" target="_blank" rel="noopener">Startosphere</a>
+    </div>
+</div>
+
+<script>
+function formatPhoneNumber(phone) {
+    const cleaned = phone.replace(/\D/g, '');
+    
+    if (cleaned.length === 10 && cleaned.startsWith('0')) {
+        return cleaned;
+    }
+    
+    return null;
+}
+
+function validatePhoneNumber(phone) {
+    const formattedPhone = formatPhoneNumber(phone);
+    
+    if (!formattedPhone) {
+        return {
+            valid: false,
+            message: "กรุณากรอกเบอร์โทรศัพท์ 10 หลักที่ขึ้นต้นด้วย 0"
+        };
+    }
+    
+    return {
+        valid: true,
+        formattedPhone: formattedPhone
+    };
+}
+
+function setupQuickAmountButtons() {
+    const amountButtons = document.querySelectorAll('.amount-btn');
+    const amountInput = document.getElementById('amount');
+    
+    amountButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            document.querySelectorAll('.amount-btn, .popular-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            this.classList.add('active');
+            
+            const amount = this.getAttribute('data-amount');
+            amountInput.value = amount;
+            amountInput.focus();
+        });
+    });
+    
+    const popularButtons = document.querySelectorAll('.popular-btn[data-amount]');
+    popularButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            document.querySelectorAll('.amount-btn, .popular-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            this.classList.add('active');
+            
+            const amount = this.getAttribute('data-amount');
+            amountInput.value = amount;
+            amountInput.focus();
+        });
+    });
+    
+    amountInput.addEventListener('input', function() {
+        document.querySelectorAll('.amount-btn, .popular-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+    });
+}
+
+function generateQR() {
+    const phoneInput = document.getElementById('phone');
+    const amountInput = document.getElementById('amount');
+    const qrImage = document.getElementById('qr-image');
+    const amountDisplay = document.getElementById('amount-display');
+    const phoneDisplay = document.getElementById('phone-display');
+    const qrContainer = document.getElementById('qrcode-container');
+    
+    const phoneValidation = validatePhoneNumber(phoneInput.value);
+    if (!phoneValidation.valid) {
+        alert(phoneValidation.message);
+        phoneInput.focus();
+        phoneInput.select();
+        return;
+    }
+    
+    const PROMPTPAY_ID = phoneValidation.formattedPhone;
+    
+    let amount = parseFloat(amountInput.value);
+    
+    if (isNaN(amount) || amount <= 0) {
+        alert('กรุณากรอกจำนวนเงินที่ถูกต้องและมากกว่า 0 บาท');
+        amountInput.focus();
+        amountInput.select();
+        return;
+    }
+    
+    if (amount > 1000000) {
+        if (!confirm(`จำนวนเงิน ${amount.toLocaleString()} บาท ดูเหมือนจะสูงมาก\nต้องการดำเนินการต่อหรือไม่?`)) {
+            amountInput.focus();
+            amountInput.select();
+            return;
+        }
+    }
+    
+    const formattedAmount = amount.toFixed(2);
+    
+    const qrUrl = `https://promptpay.io/${PROMPTPAY_ID}/${formattedAmount}.png`;
+    
+    qrImage.src = qrUrl;
+    qrContainer.style.display = 'block';
+    qrContainer.classList.add('fade-in');
+    
+    amountDisplay.textContent = `ยอดเงิน: ${formattedAmount} บาท`;
+    phoneDisplay.textContent = `เบอร์โทร: ${PROMPTPAY_ID}`;
+    
+    setTimeout(() => {
+        qrContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 300);
+    
+    saveToHistory(PROMPTPAY_ID, formattedAmount);
+    
+    console.log("Generated QR URL:", qrUrl);
+    console.log("PromptPay ID:", PROMPTPAY_ID);
+    console.log("Amount:", formattedAmount);
+}
+
+function saveToHistory(phone, amount) {
+    try {
+        const history = JSON.parse(localStorage.getItem('promptpayHistory') || '[]');
+        
+        history.unshift({
+            phone: phone,
+            amount: amount,
+            timestamp: new Date().toISOString()
+        });
+        
+        if (history.length > 10) {
+            history.pop();
+        }
+        
+        localStorage.setItem('promptpayHistory', JSON.stringify(history));
+    } catch (e) {
+        console.log("ไม่สามารถบันทึกประวัติได้:", e);
+    }
+}
+
+function init() {
+    document.getElementById('phone').value = '';
+    document.getElementById('amount').value = '100';
+    
+    setupQuickAmountButtons();
+    
+    document.querySelector('.amount-btn[data-amount="100"]').classList.add('active');
+    
+    document.getElementById('phone').setAttribute('autocomplete', 'tel');
+    document.getElementById('amount').setAttribute('autocomplete', 'transaction-amount');
+    
+    const logo = document.querySelector('.logo');
+    logo.onerror = function() {
+        this.src = 'startosphere-black-Photoroom.png';
+        this.alt = 'Startosphere Logo (Fallback)';
+        this.style.height = '50px';
+    };
+    
+    console.log("QR Code Generator Ready!");
+}
+
+window.addEventListener('DOMContentLoaded', init);
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        generateQR();
+    }
+});
+</script>
+
+</body>
+</html>
